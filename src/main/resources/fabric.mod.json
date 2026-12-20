@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "vorklag",
+  "version": "${version}",
+  "name": "VorKlag Client",
+  "description": "VorKlag Client - utility client for Fabric 1.21.11",
+  "authors": ["VorKlag"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.vorklag.VorKlagClient"]
+  },
+  "mixins": ["vorklag.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
