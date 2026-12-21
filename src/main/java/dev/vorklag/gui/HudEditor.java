@@ -13,7 +13,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
 /** Drag blocks, resize them (corner handle, wheel, buttons), toggle and style them. */
-public class HudEditor extends Screen {
+public class HudEditor extends MouseScreen {
     private HudElement sel, drag;
     private boolean resizing;
     private int grabX, grabY;
@@ -68,9 +68,10 @@ public class HudEditor extends Screen {
         this.tr = mc.textRenderer;
         this.mx = mouseX;
         this.my = mouseY;
-        left = mc.mouse.wasLeftButtonClicked();
-        clickL = left && !prevLeft;
-        prevLeft = left;
+        left = heldL;
+        clickL = pendL;
+        pendL = false;
+        pendR = false;
         if (!left) {
             drag = null;
             resizing = false;

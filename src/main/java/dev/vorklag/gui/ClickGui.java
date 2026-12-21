@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
-public class ClickGui extends Screen {
+public class ClickGui extends MouseScreen {
     private final Category[] cats = Category.values();
     private int tab = 0;                       // 0..cats-1 = categories, cats.length = Configs
     private Module open;
@@ -162,12 +162,11 @@ public class ClickGui extends Screen {
         t = (now % 6000L) / 6000f;
         float p = closing ? 1f - ease(Math.min(1f, (now - closeStart) / 170f)) : ease(Math.min(1f, (now - openedAt) / 220f));
 
-        left = mc.mouse.wasLeftButtonClicked();
-        boolean right = mc.mouse.wasRightButtonClicked();
-        clickL = left && !prevLeft;
-        clickR = right && !prevRight;
-        prevLeft = left;
-        prevRight = right;
+        left = heldL;
+        clickL = pendL;
+        clickR = pendR;
+        pendL = false;
+        pendR = false;
         if (!left) dragging = null;
         if (closing) clickL = clickR = false;
 

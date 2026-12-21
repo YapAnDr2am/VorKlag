@@ -363,8 +363,8 @@ public final class HudElements {
             key(ctx, tr, 0, 25, 26, 22, "A", o.leftKey.isPressed());
             key(ctx, tr, 29, 25, 26, 22, "S", o.backKey.isPressed());
             key(ctx, tr, 58, 25, 26, 22, "D", o.rightKey.isPressed());
-            key(ctx, tr, 0, 50, 40, 20, "LMB " + Cps.left(), mc.mouse.wasLeftButtonClicked());
-            key(ctx, tr, 44, 50, 40, 20, "RMB " + Cps.right(), mc.mouse.wasRightButtonClicked());
+            key(ctx, tr, 0, 50, 40, 20, "LMB " + Cps.left(), mc.options.attackKey.isPressed());
+            key(ctx, tr, 44, 50, 40, 20, "RMB " + Cps.right(), mc.options.useKey.isPressed());
         }
     }
 

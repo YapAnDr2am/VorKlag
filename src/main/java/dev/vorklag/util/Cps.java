@@ -13,8 +13,8 @@ public final class Cps {
 
     public static void update(MinecraftClient mc) {
         long now = System.currentTimeMillis();
-        boolean l = mc.mouse.wasLeftButtonClicked();
-        boolean r = mc.mouse.wasRightButtonClicked();
+        boolean l = mc.options.attackKey.isPressed();
+        boolean r = mc.options.useKey.isPressed();
         if (l && !pl) LEFT.addLast(now);
         if (r && !pr) RIGHT.addLast(now);
         pl = l;
