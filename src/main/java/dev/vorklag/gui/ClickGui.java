@@ -7,6 +7,7 @@ import dev.vorklag.module.ModuleManager;
 import dev.vorklag.module.client.ClientSettings;
 import dev.vorklag.setting.Setting;
 import dev.vorklag.util.Colors;
+import dev.vorklag.util.Fonts;
 import dev.vorklag.util.Keys;
 import java.util.ArrayList;
 import java.util.List;
@@ -301,7 +302,7 @@ public class ClickGui extends MouseScreen {
             boolean onChip = false;
             if (!m.alwaysOn) {
                 String ch = chip(m);
-                int cwid = tr.getWidth(ch);
+                int cwid = Fonts.width(tr, ch);
                 int chipX = cx + cw - 64 - cwid;
                 onChip = mx >= chipX - 3 && mx < chipX + cwid + 3;
                 Gfx.text(ctx, tr, ch, chipX, ry + 7, listening == m ? Colors.accent() : (hov && onChip ? 0xFFFFFFFF : 0xFF8A7A68));

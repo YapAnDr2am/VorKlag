@@ -7,6 +7,7 @@ import dev.vorklag.module.ModuleManager;
 import dev.vorklag.module.combat.AttackAura;
 import dev.vorklag.module.render.Hud;
 import dev.vorklag.util.Colors;
+import dev.vorklag.util.Fonts;
 import dev.vorklag.util.Cps;
 import dev.vorklag.util.Notifications;
 import dev.vorklag.util.Session;
@@ -39,7 +40,7 @@ public final class HudElements {
 
         @Override
         public void measure(TextRenderer tr, boolean preview) {
-            w = tr.getWidth("VorKlag Client") + 16;
+            w = Fonts.width(tr, "VorKlag Client") + 16;
             h = 20;
         }
 
@@ -76,7 +77,7 @@ public final class HudElements {
             l1 = "FPS " + mc.getCurrentFps() + "   Ping " + ping;
             l2 = "XYZ " + (int) Math.floor(p.getX()) + " " + (int) Math.floor(p.getY()) + " " + (int) Math.floor(p.getZ());
             l3 = "Sprint " + (p.isSprinting() ? "ON" : "OFF");
-            w = Math.max(Math.max(tr.getWidth(l1), tr.getWidth(l2)), tr.getWidth(l3)) + 16;
+            w = Math.max(Math.max(Fonts.width(tr, l1), Fonts.width(tr, l2)), Fonts.width(tr, l3)) + 16;
             h = 41;
         }
 
@@ -115,7 +116,7 @@ public final class HudElements {
                 }
                 Row r = new Row();
                 r.label = m.suffix() != null ? m.name + " " + m.suffix() : m.name;
-                r.rw = tr.getWidth(r.label) + 10;
+                r.rw = Fonts.width(tr, r.label) + 10;
                 r.anim = Math.min(1f, m.listAnim);
                 rows.add(r);
             }
@@ -123,7 +124,7 @@ public final class HudElements {
                 for (String s : new String[]{"AttackAura Silent", "Scaffold", "ESP", "Sprint"}) {
                     Row r = new Row();
                     r.label = s;
-                    r.rw = tr.getWidth(s) + 10;
+                    r.rw = Fonts.width(tr, s) + 10;
                     r.anim = 1f;
                     rows.add(r);
                 }
@@ -274,7 +275,7 @@ public final class HudElements {
                 return;
             }
             int mw = 0;
-            for (ERow r : rows) mw = Math.max(mw, tr.getWidth(r.name) + tr.getWidth(r.time) + 40);
+            for (ERow r : rows) mw = Math.max(mw, Fonts.width(tr, r.name) + Fonts.width(tr, r.time) + 40);
             w = Math.max(90, mw);
             h = rows.size() * 16 + 6;
         }
@@ -406,7 +407,7 @@ public final class HudElements {
                 h = 0;
                 return;
             }
-            w = tr.getWidth("Combo " + Math.max(c, 5)) + 18;
+            w = Fonts.width(tr, "Combo " + Math.max(c, 5)) + 18;
             h = 20;
         }
 
@@ -428,7 +429,7 @@ public final class HudElements {
         }
 
         private static int rowWidth(TextRenderer tr, Notifications.Entry e) {
-            return tr.getWidth(e.text + (e.on ? " ON" : " OFF")) + 22;
+            return Fonts.width(tr, e.text + (e.on ? " ON" : " OFF")) + 22;
         }
 
         @Override
@@ -442,7 +443,7 @@ public final class HudElements {
                     h = 0;
                     return;
                 }
-                w = tr.getWidth("AttackAura ON") + 22;
+                w = Fonts.width(tr, "AttackAura ON") + 22;
                 h = 22;
                 return;
             }

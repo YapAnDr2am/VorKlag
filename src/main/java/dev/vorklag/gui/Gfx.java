@@ -3,6 +3,7 @@ package dev.vorklag.gui;
 import dev.vorklag.hud.HudElement;
 import dev.vorklag.module.client.ClientSettings;
 import dev.vorklag.util.Colors;
+import dev.vorklag.util.Fonts;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 
@@ -11,23 +12,23 @@ public final class Gfx {
     }
 
     public static void text(DrawContext ctx, TextRenderer tr, String s, int x, int y, int color) {
-        ctx.drawText(tr, s, x, y, color, true);
+        ctx.drawText(tr, Fonts.of(s), x, y, color, true);
     }
 
     public static void textRight(DrawContext ctx, TextRenderer tr, String s, int right, int y, int color) {
-        ctx.drawText(tr, s, right - tr.getWidth(s), y, color, true);
+        ctx.drawText(tr, Fonts.of(s), right - Fonts.width(tr, s), y, color, true);
     }
 
     public static void textCenter(DrawContext ctx, TextRenderer tr, String s, int cx, int y, int color) {
-        ctx.drawText(tr, s, cx - tr.getWidth(s) / 2, y, color, true);
+        ctx.drawText(tr, Fonts.of(s), cx - Fonts.width(tr, s) / 2, y, color, true);
     }
 
     public static int gradientText(DrawContext ctx, TextRenderer tr, String s, int x, int y, float phase, float step) {
         int cx = x;
         for (int i = 0; i < s.length(); i++) {
             String c = String.valueOf(s.charAt(i));
-            ctx.drawText(tr, c, cx, y, Colors.gradient(phase + i * step), true);
-            cx += tr.getWidth(c);
+            ctx.drawText(tr, Fonts.of(c), cx, y, Colors.gradient(phase + i * step), true);
+            cx += Fonts.width(tr, c);
         }
         return cx - x;
     }

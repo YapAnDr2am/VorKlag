@@ -5,6 +5,7 @@ import dev.vorklag.hud.HudManager;
 import dev.vorklag.module.ModuleManager;
 import dev.vorklag.module.client.ClientSettings;
 import dev.vorklag.util.Colors;
+import dev.vorklag.util.Fonts;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -85,7 +86,7 @@ public class HudEditor extends MouseScreen {
         int tw = Math.min(width - 12, 460), tx = (width - tw) / 2;
         int rowsN = 1, cx = 0;
         for (HudElement e : HudManager.ELEMENTS) {
-            int cw = tr.getWidth(e.name) + 10;
+            int cw = Fonts.width(tr, e.name) + 10;
             if (cx + cw > tw - 12) {
                 rowsN++;
                 cx = 0;
@@ -170,7 +171,7 @@ public class HudEditor extends MouseScreen {
         Gfx.accentLine(ctx, tx + 3, ty, tw - 6, 1);
         int px = tx + 6, py = ty + 7, rowX = 0;
         for (HudElement e : HudManager.ELEMENTS) {
-            int cw = tr.getWidth(e.name) + 10;
+            int cw = Fonts.width(tr, e.name) + 10;
             if (rowX + cw > tw - 12) {
                 rowX = 0;
                 py += 17;
