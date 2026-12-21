@@ -40,6 +40,24 @@ public final class RotationManager {
         return cur + Math.round((target - cur) / step) * step;
     }
 
+    /** Quantises rotation deltas to mouse steps, carrying the remainder (no flip-flopping near the target). */
+    public static final class Quant {
+        private float res;
+
+        public float step(float delta) {
+            float s = gcdStep();
+            if (s <= 0.0001f) return delta;
+            res += delta;
+            int n = (int) (res / s);
+            res -= n * s;
+            return n * s;
+        }
+
+        public void clear() {
+            res = 0f;
+        }
+    }
+
     public static void pre(ClientPlayerEntity p) {
         hooked = true;
         if (silentActive) {

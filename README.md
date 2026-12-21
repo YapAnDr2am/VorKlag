@@ -1,9 +1,10 @@
-# VorKlag Client (Fabric 1.21.11) - stage 1
+# VorKlag Client (Fabric 1.21.11)
 
-- Menu: Right Shift (changeable) or `/vk`. Panic: Right Ctrl (changeable) - hides menu, HUD and switches modules off; press again to restore.
-- HUD editor: sidebar button "HUD Editor" or `/vk hud`. Drag blocks, scale (corner handle / wheel / buttons), gradient background modes.
-- Binds are internal only (nothing is added to vanilla controls / options.txt). Click `[-]` next to a module, press a key. Right click the chip = Toggle/Hold.
-- Profiles: Configs tab or `/vk config save|load|list|delete <name>`.
+Stage 1: menu, HUD + HUD editor, themes, binds, profiles, Panic.
+Stage 2: combat - AttackAura (smooth rotation, sprint reset modes), TriggerBot, AutoClicker, AimAssist, BowAimbot,
+Criticals, AutoWeapon, Hitbox Expand, Target Strafe, AutoTotem, AutoPot, AutoShield, AutoCrystal, AutoGG,
+Teams, AntiBot, friends (`/vk friend add|remove|list <name>`), Velocity %, Combo Counter HUD block.
+
+- Menu: Right Shift or `/vk`. Panic: Right Ctrl. HUD editor: `/vk hud`.
+- Right click inside a module's settings closes them (on a Mode row right click = previous value).
 - Config: .minecraft/config/vorklag.json, profiles: config/vorklag/profiles/
-
-Build: push to GitHub -> Actions -> Build VorKlag Client -> Artifacts. Needs Fabric Loader 0.18+, Fabric API 0.141.1+1.21.11.

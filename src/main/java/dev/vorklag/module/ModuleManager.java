@@ -7,8 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.vorklag.hud.HudManager;
 import dev.vorklag.module.client.ClientSettings;
-import dev.vorklag.module.combat.AttackAura;
-import dev.vorklag.module.combat.Velocity;
+import dev.vorklag.module.combat.*;
 import dev.vorklag.module.movement.Fly;
 import dev.vorklag.module.movement.NoFall;
 import dev.vorklag.module.movement.Speed;
@@ -17,6 +16,7 @@ import dev.vorklag.module.render.ESP;
 import dev.vorklag.module.render.Fullbright;
 import dev.vorklag.module.render.Hud;
 import dev.vorklag.setting.Setting;
+import dev.vorklag.util.Friends;
 import dev.vorklag.util.Keys;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,6 +37,21 @@ public final class ModuleManager {
 
     public static void init() {
         MODULES.add(new AttackAura());
+        MODULES.add(new TriggerBot());
+        MODULES.add(new AutoClicker());
+        MODULES.add(new AimAssist());
+        MODULES.add(new BowAimbot());
+        MODULES.add(new Criticals());
+        MODULES.add(new AutoWeapon());
+        MODULES.add(new HitboxExpand());
+        MODULES.add(new TargetStrafe());
+        MODULES.add(new AutoTotem());
+        MODULES.add(new AutoPot());
+        MODULES.add(new AutoShield());
+        MODULES.add(new AutoCrystal());
+        MODULES.add(new AutoGG());
+        MODULES.add(new Teams());
+        MODULES.add(new AntiBot());
         MODULES.add(new Velocity());
         MODULES.add(new Sprint());
         MODULES.add(new Speed());
@@ -111,6 +126,7 @@ public final class ModuleManager {
         }
         root.add("modules", mods);
         root.add("hud", HudManager.toJson());
+        if (includeClient) root.add("friends", Friends.toJson());
         return root;
     }
 
@@ -135,6 +151,7 @@ public final class ModuleManager {
             }
         }
         if (root.has("hud") && root.get("hud").isJsonObject()) HudManager.fromJson(root.getAsJsonObject("hud"));
+        if (includeClient && root.has("friends") && root.get("friends").isJsonArray()) Friends.fromJson(root.getAsJsonArray("friends"));
     }
 
     private static Path file() {

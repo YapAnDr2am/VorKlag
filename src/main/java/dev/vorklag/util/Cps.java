@@ -23,6 +23,11 @@ public final class Cps {
         while (!RIGHT.isEmpty() && now - RIGHT.peekFirst() > 1000L) RIGHT.pollFirst();
     }
 
+    /** Count an attack made by a module (packets, not mouse clicks). */
+    public static void hit() {
+        LEFT.addLast(System.currentTimeMillis());
+    }
+
     public static int left() {
         return LEFT.size();
     }

@@ -6,6 +6,9 @@ import net.minecraft.entity.LivingEntity;
 /** Session statistics (damage is approximate: health drops of the entity we attacked). */
 public final class Session {
     public static int kills;
+    public static int combo;
+    private static long lastHit;
+    private static int lastPlayerHurt;
     public static double damage;
     public static long start = System.currentTimeMillis();
     private static Object world;
@@ -30,17 +33,31 @@ public final class Session {
             start = System.currentTimeMillis();
             tracked = null;
         }
+        if (mc.player != null) {
+            int hurt = mc.player.hurtTime;
+            if (hurt > lastPlayerHurt) combo = 0;
+            lastPlayerHurt = hurt;
+        }
         if (tracked != null) {
             float now = tracked.getHealth();
-            if (now < hp) damage += hp - now;
+            if (now < hp) {
+                damage += hp - now;
+                combo++;
+                lastHit = System.currentTimeMillis();
+            }
             hp = now;
             if (!tracked.isAlive() || now <= 0f) {
                 kills++;
                 tracked = null;
+                dev.vorklag.module.combat.AutoGG.onKill();
             } else if (--ttl <= 0) {
                 tracked = null;
             }
         }
+    }
+
+    public static int combo() {
+        return System.currentTimeMillis() - lastHit > 3000L ? 0 : combo;
     }
 
     public static String time() {

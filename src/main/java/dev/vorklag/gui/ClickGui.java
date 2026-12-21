@@ -337,6 +337,7 @@ public class ClickGui extends MouseScreen {
             scroll = 0;
         }
         ry += 24;
+        boolean consumedR = false;
         for (Setting s : om.settings) {
             if (s instanceof Setting.Bool b) {
                 boolean hov = inC && my >= ry && my < ry + 18;
@@ -352,7 +353,10 @@ public class ClickGui extends MouseScreen {
                 Gfx.text(ctx, tr, md.name, cx + 9, ry + 5, 0xFFE6D5C0);
                 Gfx.textRight(ctx, tr, "< " + md.get() + " >", cx + cw - 8, ry + 5, Colors.gradient(t));
                 if (hov && clickL) md.next();
-                if (hov && clickR) md.prev();
+                if (hov && clickR) {
+                    md.prev();
+                    consumedR = true;
+                }
                 ry += 20;
             } else if (s instanceof Setting.Key sk) {
                 boolean hov = inC && my >= ry && my < ry + 18;
@@ -383,6 +387,11 @@ public class ClickGui extends MouseScreen {
                 }
                 ry += rh;
             }
+        }
+        // right click anywhere else in the settings view closes it (mode rows use it for "previous")
+        if (clickR && inC && !consumedR) {
+            open = null;
+            scroll = 0;
         }
         return ry;
     }

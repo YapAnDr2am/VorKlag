@@ -53,7 +53,7 @@ public final class HudElements {
 
     // ------------------------------------------------------------------ Info
     public static class Info extends HudElement {
-        private String l1 = "", l2 = "";
+        private String l1 = "", l2 = "", l3 = "";
 
         public Info() {
             super("info", "Info", 0, 10, 36, true);
@@ -75,8 +75,9 @@ public final class HudElements {
             }
             l1 = "FPS " + mc.getCurrentFps() + "   Ping " + ping;
             l2 = "XYZ " + (int) Math.floor(p.getX()) + " " + (int) Math.floor(p.getY()) + " " + (int) Math.floor(p.getZ());
-            w = Math.max(tr.getWidth(l1), tr.getWidth(l2)) + 16;
-            h = 30;
+            l3 = "Sprint " + (p.isSprinting() ? "ON" : "OFF");
+            w = Math.max(Math.max(tr.getWidth(l1), tr.getWidth(l2)), tr.getWidth(l3)) + 16;
+            h = 41;
         }
 
         @Override
@@ -84,6 +85,7 @@ public final class HudElements {
             Gfx.panel(ctx, this, 0, 0, w, h);
             Gfx.text(ctx, tr, l1, 8, 6, TXT);
             Gfx.text(ctx, tr, l2, 8, 17, TXT);
+            Gfx.text(ctx, tr, l3, 8, 28, l3.endsWith("ON") ? Colors.accent() : 0xFF9A8A78);
         }
     }
 
@@ -387,6 +389,33 @@ public final class HudElements {
             Gfx.text(ctx, tr, "Kills   " + Session.kills, 8, 18, TXT);
             Gfx.text(ctx, tr, "Time   " + Session.time(), 8, 29, TXT);
             Gfx.text(ctx, tr, "Damage   " + (int) Session.damage, 8, 40, TXT);
+        }
+    }
+
+    // ------------------------------------------------------------------ Combo counter
+    public static class ComboCounter extends HudElement {
+        public ComboCounter() {
+            super("combo", "Combo Counter", 0, 10, 190, true);
+        }
+
+        @Override
+        public void measure(TextRenderer tr, boolean preview) {
+            int c = Session.combo();
+            if (c <= 0 && !preview) {
+                w = 0;
+                h = 0;
+                return;
+            }
+            w = tr.getWidth("Combo " + Math.max(c, 5)) + 18;
+            h = 20;
+        }
+
+        @Override
+        public void render(DrawContext ctx, TextRenderer tr, boolean preview) {
+            int c = Session.combo();
+            Gfx.panel(ctx, this, 0, 0, w, h);
+            Gfx.accentLine(ctx, 2, 0, w - 4, 1);
+            Gfx.gradientText(ctx, tr, "Combo " + (c > 0 ? c : 5), 9, 6, time(), 0.06f);
         }
     }
 

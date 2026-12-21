@@ -9,6 +9,7 @@ import dev.vorklag.gui.HudRenderer;
 import dev.vorklag.module.Module;
 import dev.vorklag.module.ModuleManager;
 import dev.vorklag.module.client.ClientSettings;
+import dev.vorklag.util.Friends;
 import dev.vorklag.util.Keys;
 import dev.vorklag.util.Panic;
 import dev.vorklag.util.Session;
@@ -62,6 +63,31 @@ public class VorKlagClient implements ClientModInitializer {
                                             }
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("friend")
+                                .then(ClientCommandManager.literal("list").executes(ctx -> {
+                                    if (Panic.active) return 0;
+                                    var l = Friends.list();
+                                    say(ctx, l.isEmpty() ? "No friends" : "Friends: " + String.join(", ", l));
+                                    return 1;
+                                }))
+                                .then(ClientCommandManager.literal("add")
+                                        .then(ClientCommandManager.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> {
+                                                    if (Panic.active) return 0;
+                                                    String n = StringArgumentType.getString(ctx, "name");
+                                                    say(ctx, Friends.add(n) ? "Added " + n : "Already a friend");
+                                                    ModuleManager.save();
+                                                    return 1;
+                                                })))
+                                .then(ClientCommandManager.literal("remove")
+                                        .then(ClientCommandManager.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> {
+                                                    if (Panic.active) return 0;
+                                                    String n = StringArgumentType.getString(ctx, "name");
+                                                    say(ctx, Friends.remove(n) ? "Removed " + n : "Not in the list");
+                                                    ModuleManager.save();
+                                                    return 1;
+                                                }))))
                         .then(ClientCommandManager.literal("config")
                                 .then(ClientCommandManager.literal("list").executes(ctx -> {
                                     if (Panic.active) return 0;

@@ -15,8 +15,17 @@ public abstract class ClientPlayNetworkHandlerMixin {
     private void vorklag$velocity(EntityVelocityUpdateS2CPacket packet, CallbackInfo ci) {
         MinecraftClient mc = MinecraftClient.getInstance();
         Velocity v = Velocity.INSTANCE;
-        if (mc.player != null && v != null && v.enabled && packet.getEntityId() == mc.player.getId()) {
+        if (mc.player != null && v != null && v.shouldCancel() && packet.getEntityId() == mc.player.getId()) {
             ci.cancel();
+        }
+    }
+
+    @Inject(method = "onEntityVelocityUpdate", at = @At("RETURN"), require = 0)
+    private void vorklag$velocityScale(EntityVelocityUpdateS2CPacket packet, CallbackInfo ci) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        Velocity v = Velocity.INSTANCE;
+        if (mc.player != null && v != null && v.enabled && !v.shouldCancel() && packet.getEntityId() == mc.player.getId()) {
+            v.scale(mc.player);
         }
     }
 }
