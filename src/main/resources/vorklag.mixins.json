@@ -8,6 +8,7 @@
     "ClientPlayerEntityMixin",
     "LivingEntityMixin",
     "EntityMixin",
-    "ClientPlayNetworkHandlerMixin"
+    "ClientPlayNetworkHandlerMixin",
+    "MinecraftClientAccessor"
   ]
 }

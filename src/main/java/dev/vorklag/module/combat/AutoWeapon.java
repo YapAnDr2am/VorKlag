@@ -3,6 +3,7 @@ package dev.vorklag.module.combat;
 import dev.vorklag.module.Category;
 import dev.vorklag.module.Module;
 import dev.vorklag.setting.Setting;
+import dev.vorklag.module.player.AutoEat;
 import dev.vorklag.util.InventoryUtil;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -20,7 +21,7 @@ public class AutoWeapon extends Module {
     /** Called right before a hit: selects the best weapon in the hotbar. */
     public static void apply(ClientPlayerEntity p) {
         AutoWeapon aw = INSTANCE;
-        if (aw == null || !aw.enabled || p.isUsingItem()) return;
+        if (aw == null || !aw.enabled || p.isUsingItem() || AutoEat.eating()) return;
         int best = -1;
         int bestScore = -1;
         for (int i = 0; i < 9; i++) {

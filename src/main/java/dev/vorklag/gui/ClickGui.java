@@ -26,6 +26,8 @@ public class ClickGui extends MouseScreen {
     private boolean prevLeft = true, prevRight = true, prevMenuKey = true, closing;
     private long closeStart;
     private Setting.Num dragging;
+    private boolean scrollDrag;
+    private int dragOffset;
     private Object listening;                  // Module (bind) or Setting.Key
     private boolean searchFocus;
     private String search = "";
@@ -197,7 +199,7 @@ public class ClickGui extends MouseScreen {
         ctx.fill(x + 8, ty + 2, x + sbw - 8, ty + 3, Colors.shade(0.12f));
         ty += 8;
         if (sideRaw(x, ty, sbw, "HUD Editor", false)) next = new HudEditor();
-        ty += 24;
+        ty += 22;
         if (sideRaw(x, ty, sbw, "Configs", tab == cats.length && !searching)) {
             tab = cats.length;
             open = null;
@@ -208,7 +210,7 @@ public class ClickGui extends MouseScreen {
         Gfx.text(ctx, tr, "Panic: " + (cs == null ? "RCTRL" : Keys.name(cs.panicKey.value)), x + 8, y + h - 13, 0xFF6F5E4B);
 
         // ---- content
-        int cx = x + sbw + 6, cy = y + 30, cw = w - sbw - 12, ch = h - 36;
+        int cx = x + sbw + 6, cy = y + 30, cw = w - sbw - 22, ch = h - 36;
         inC = mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
         int ry = cy - (int) scroll;
         int startRy = ry;
@@ -230,6 +232,35 @@ public class ClickGui extends MouseScreen {
         ctx.disableScissor();
         maxScroll = Math.max(0, (ry - startRy) - ch + 4);
         scroll = MathHelper.clamp(scroll, 0f, maxScroll);
+
+        // ---- scrollbar: drag the thumb, tap the track to page, the wheel still works
+        if (!left) scrollDrag = false;
+        if (maxScroll > 0) {
+            int bx = cx + cw + 5, bw = 7;
+            int thumbH = Math.max(18, (int) (ch * (ch / (ch + maxScroll))));
+            int travel = Math.max(1, ch - thumbH);
+            int thumbY = cy + (int) (travel * (scroll / maxScroll));
+            boolean overTrack = mx >= bx - 3 && mx < bx + bw + 3 && my >= cy && my < cy + ch;
+            boolean overThumb = overTrack && my >= thumbY && my < thumbY + thumbH;
+            if (clickL && overTrack) {
+                if (overThumb) {
+                    scrollDrag = true;
+                    dragOffset = my - thumbY;
+                } else {
+                    scroll = MathHelper.clamp(scroll + (my < thumbY ? -ch * 0.8f : ch * 0.8f), 0f, maxScroll);
+                }
+            }
+            if (scrollDrag && left) {
+                float f = (my - dragOffset - cy) / (float) travel;
+                scroll = MathHelper.clamp(f * maxScroll, 0f, maxScroll);
+            }
+            thumbY = cy + (int) (travel * (scroll / maxScroll));
+            Gfx.round(ctx, bx, cy, bw, ch, 3, Colors.shade(0.06f));
+            int thumbCol = scrollDrag || overThumb ? Colors.accent() : Colors.lerp(Colors.shade(0.28f), Colors.accent(), 0.4f);
+            Gfx.round(ctx, bx, thumbY, bw, thumbH, 3, thumbCol);
+        } else {
+            scrollDrag = false;
+        }
 
         // ---- title bar (on top)
         Gfx.round(ctx, x, y, w, 24, 5, Colors.lerp(Colors.base(), Colors.accent(), 0.16f));
@@ -272,15 +303,15 @@ public class ClickGui extends MouseScreen {
             search = "";
         }
         if (count > 0) Gfx.textRight(ctx, tr, String.valueOf(count), x + sbw - 8, ty + 7, Colors.accent());
-        return ty + 24;
+        return ty + 22;
     }
 
     private boolean sideRaw(int x, int ty, int sbw, String label, boolean sel) {
-        boolean hov = mx >= x && mx < x + sbw && my >= ty && my < ty + 22;
-        if (sel) ctx.fill(x + 1, ty, x + sbw, ty + 22, Colors.lerp(Colors.base(), Colors.accent(), 0.2f));
-        else if (hov) ctx.fill(x + 1, ty, x + sbw, ty + 22, Colors.shade(0.07f));
-        if (sel) ctx.fill(x + 1, ty, x + 3, ty + 22, Colors.accent());
-        Gfx.text(ctx, tr, label, x + 12, ty + 7, sel ? 0xFFFFFFFF : 0xFFB8A48E);
+        boolean hov = mx >= x && mx < x + sbw && my >= ty && my < ty + 20;
+        if (sel) ctx.fill(x + 1, ty, x + sbw, ty + 20, Colors.lerp(Colors.base(), Colors.accent(), 0.2f));
+        else if (hov) ctx.fill(x + 1, ty, x + sbw, ty + 20, Colors.shade(0.07f));
+        if (sel) ctx.fill(x + 1, ty, x + 3, ty + 20, Colors.accent());
+        Gfx.text(ctx, tr, label, x + 12, ty + 6, sel ? 0xFFFFFFFF : 0xFFB8A48E);
         return hov && clickL;
     }
 

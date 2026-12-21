@@ -2,6 +2,7 @@ package dev.vorklag.util;
 
 import dev.vorklag.module.combat.AutoWeapon;
 import dev.vorklag.module.combat.Criticals;
+import dev.vorklag.module.player.AutoEat;
 import java.util.Optional;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -23,6 +24,7 @@ public final class CombatUtil {
 
     /** True while eating / drawing a bow etc. (a shield does not count). */
     public static boolean busyUsingItem(ClientPlayerEntity p) {
+        if (AutoEat.eating()) return true;
         return p.isUsingItem() && !p.getActiveItem().isOf(Items.SHIELD);
     }
 
