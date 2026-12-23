@@ -9,6 +9,11 @@
     "LivingEntityMixin",
     "EntityMixin",
     "ClientPlayNetworkHandlerMixin",
-    "MinecraftClientAccessor"
+    "MinecraftClientAccessor",
+    "CameraFreecamMixin",
+    "CameraClipMixin",
+    "InGameHudMixin",
+    "LivingEntitySwingMixin",
+    "EntityStatusMixin"
   ]
 }

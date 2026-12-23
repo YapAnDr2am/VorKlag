@@ -27,6 +27,10 @@ public final class HudManager {
         ELEMENTS.add(new HudElements.Keystrokes());
         ELEMENTS.add(new HudElements.SessionStats());
         ELEMENTS.add(new HudElements.ComboCounter());
+        ELEMENTS.add(new HudElements.Clock());
+        ELEMENTS.add(new HudElements.InventoryHud());
+        ELEMENTS.add(new HudElements.Compass());
+        ELEMENTS.add(new HudElements.EntityList());
         ELEMENTS.add(new HudElements.NotificationsBlock());
     }
 

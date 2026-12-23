@@ -61,6 +61,20 @@ public final class Gfx {
         }
     }
 
+    /** A straight line as ONE rotated rectangle (cheap, any angle). */
+    public static void line(DrawContext ctx, float x1, float y1, float x2, float y2, int color, int thick) {
+        float dx = x2 - x1, dy = y2 - y1;
+        float len = (float) Math.sqrt(dx * dx + dy * dy);
+        if (len < 0.5f || len > 6000f) return;
+        var m = ctx.getMatrices();
+        m.pushMatrix();
+        m.translate(x1, y1);
+        m.rotate((float) Math.atan2(dy, dx));
+        m.translate(0f, -thick / 2f);
+        ctx.fill(0, 0, Math.round(len), Math.max(1, thick), color);
+        m.popMatrix();
+    }
+
     public static void border(DrawContext ctx, int x, int y, int w, int h, int color) {
         ctx.fill(x, y, x + w, y + 1, color);
         ctx.fill(x, y + h - 1, x + w, y + h, color);

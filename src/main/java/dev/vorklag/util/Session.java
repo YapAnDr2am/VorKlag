@@ -44,10 +44,12 @@ public final class Session {
                 damage += hp - now;
                 combo++;
                 lastHit = System.currentTimeMillis();
+                dev.vorklag.module.render.Hitmarker.onHit();
             }
             hp = now;
             if (!tracked.isAlive() || now <= 0f) {
                 kills++;
+                dev.vorklag.module.render.KillEffects.onKill(tracked);
                 tracked = null;
                 dev.vorklag.module.combat.AutoGG.onKill();
             } else if (--ttl <= 0) {

@@ -11,6 +11,8 @@ import dev.vorklag.util.Fonts;
 import dev.vorklag.util.Cps;
 import dev.vorklag.util.Notifications;
 import dev.vorklag.util.Session;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.font.TextRenderer;
@@ -19,7 +21,9 @@ import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.MathHelper;
 
 public final class HudElements {
     private HudElements() {
@@ -417,6 +421,140 @@ public final class HudElements {
             Gfx.panel(ctx, this, 0, 0, w, h);
             Gfx.accentLine(ctx, 2, 0, w - 4, 1);
             Gfx.gradientText(ctx, tr, "Combo " + (c > 0 ? c : 5), 9, 6, time(), 0.06f);
+        }
+    }
+
+    // ------------------------------------------------------------------ Inventory HUD
+    public static class InventoryHud extends HudElement {
+        public InventoryHud() {
+            super("inventory", "Inventory", 0, 10, 240, false);
+        }
+
+        @Override
+        public void measure(TextRenderer tr, boolean preview) {
+            if (mc.player == null) {
+                w = 0;
+                h = 0;
+                return;
+            }
+            w = 9 * 18 + 8;
+            h = 3 * 18 + 8;
+        }
+
+        @Override
+        public void render(DrawContext ctx, TextRenderer tr, boolean preview) {
+            Gfx.panel(ctx, this, 0, 0, w, h);
+            for (int r = 0; r < 3; r++) {
+                for (int c = 0; c < 9; c++) {
+                    ItemStack s = mc.player.getInventory().getStack(9 + r * 9 + c);
+                    int x = 4 + c * 18, y = 4 + r * 18;
+                    ctx.fill(x, y, x + 16, y + 16, 0x18FFFFFF);
+                    if (!s.isEmpty()) {
+                        ctx.drawItem(s, x, y);
+                        ctx.drawStackOverlay(tr, s, x, y);
+                    }
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ Compass
+    public static class Compass extends HudElement {
+        public Compass() {
+            super("compass", "Compass", 0, 10, 270, false);
+        }
+
+        @Override
+        public void measure(TextRenderer tr, boolean preview) {
+            w = mc.player == null ? 0 : 200;
+            h = mc.player == null ? 0 : 20;
+        }
+
+        @Override
+        public void render(DrawContext ctx, TextRenderer tr, boolean preview) {
+            Gfx.panel(ctx, this, 0, 0, w, h);
+            float yaw = mc.player.getYaw();
+            String[] letters = {"S", "W", "N", "E"};
+            for (int a = 0; a < 360; a += 15) {
+                float diff = MathHelper.wrapDegrees(a - yaw);
+                if (Math.abs(diff) > 88) continue;
+                int x = 100 + Math.round(diff / 90f * 94f);
+                if (a % 90 == 0) Gfx.textCenter(ctx, tr, letters[a / 90], x, 6, a == 180 ? 0xFFFF6B6B : 0xFFFFFFFF);
+                else ctx.fill(x, 10, x + 1, 14, 0xFF9A8A78);
+            }
+            ctx.fill(99, 1, 101, 5, Colors.accent());
+        }
+    }
+
+    // ------------------------------------------------------------------ Entity list
+    public static class EntityList extends HudElement {
+        private final List<String> lines = new ArrayList<>();
+
+        public EntityList() {
+            super("entitylist", "Entity List", 1, 8, 240, false);
+        }
+
+        @Override
+        public void measure(TextRenderer tr, boolean preview) {
+            lines.clear();
+            if (mc.world != null && mc.player != null) {
+                List<PlayerEntity> ps = new ArrayList<>();
+                for (PlayerEntity e : mc.world.getPlayers()) if (e != mc.player && e.isAlive() && mc.player.distanceTo(e) < 120) ps.add(e);
+                ps.sort((a, b2) -> Float.compare(mc.player.distanceTo(a), mc.player.distanceTo(b2)));
+                for (int i = 0; i < Math.min(8, ps.size()); i++) {
+                    PlayerEntity e = ps.get(i);
+                    lines.add(e.getName().getString() + "  " + (int) Math.ceil(e.getHealth()) + "hp  " + (int) mc.player.distanceTo(e) + "m");
+                }
+            }
+            if (lines.isEmpty() && preview) {
+                lines.add("Steve  20hp  12m");
+                lines.add("Alex  14hp  31m");
+            }
+            if (lines.isEmpty()) {
+                w = 0;
+                h = 0;
+                return;
+            }
+            int mw = 0;
+            for (String l : lines) mw = Math.max(mw, Fonts.width(tr, l));
+            w = mw + 16;
+            h = lines.size() * 11 + 8;
+        }
+
+        @Override
+        public void render(DrawContext ctx, TextRenderer tr, boolean preview) {
+            Gfx.panel(ctx, this, 0, 0, w, h);
+            for (int i = 0; i < lines.size(); i++) Gfx.text(ctx, tr, lines.get(i), 8, 5 + i * 11, TXT);
+        }
+    }
+
+    // ------------------------------------------------------------------ Clock
+    public static class Clock extends HudElement {
+        private String text = "";
+
+        public Clock() {
+            super("clock", "Clock", 1, 8, 130, true);
+        }
+
+        @Override
+        public void measure(TextRenderer tr, boolean preview) {
+            if (mc.world == null) {
+                w = 0;
+                h = 0;
+                return;
+            }
+            long t = mc.world.getTime();
+            int hour = (int) ((t / 1000 + 6) % 24), min = (int) ((t % 1000) * 60 / 1000);
+            text = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) + "   Day " + (t / 24000)
+                    + "  " + String.format("%02d:%02d", hour, min);
+            w = Fonts.width(tr, text) + 16;
+            h = 18;
+        }
+
+        @Override
+        public void render(DrawContext ctx, TextRenderer tr, boolean preview) {
+            Gfx.panel(ctx, this, 0, 0, w, h);
+            Gfx.text(ctx, tr, text, 8, 5, TXT);
         }
     }
 

@@ -3,6 +3,8 @@ package dev.vorklag.module;
 import dev.vorklag.setting.Setting;
 import dev.vorklag.util.Notifications;
 import dev.vorklag.util.Panic;
+import dev.vorklag.util.Projection;
+import net.minecraft.client.gui.DrawContext;
 import dev.vorklag.util.Sounds;
 import java.util.ArrayList;
 import java.util.List;
@@ -13,6 +15,8 @@ public abstract class Module {
     public final Category category;
     public boolean enabled;
     public boolean alwaysOn;
+    /** True for overlays that are drawn in screen space and must also work in third person. */
+    public boolean screenOverlay;
     public int bind = -1;
     public boolean hold;
     public boolean bindDown;
@@ -64,6 +68,10 @@ public abstract class Module {
     }
 
     public void onTick() {
+    }
+
+    /** Drawn every frame on top of the world (needs a valid projection). */
+    public void onOverlay(DrawContext ctx, Projection pr) {
     }
 
     public String suffix() {

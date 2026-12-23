@@ -10,12 +10,11 @@ import dev.vorklag.module.client.ClientSettings;
 import dev.vorklag.module.combat.*;
 import dev.vorklag.module.movement.*;
 import dev.vorklag.module.player.*;
-import dev.vorklag.module.render.ESP;
-import dev.vorklag.module.render.Fullbright;
-import dev.vorklag.module.render.Hud;
+import dev.vorklag.module.render.*;
 import dev.vorklag.setting.Setting;
 import dev.vorklag.util.Friends;
 import dev.vorklag.util.Keys;
+import dev.vorklag.util.WaypointStore;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -78,6 +77,38 @@ public final class ModuleManager {
         MODULES.add(new AutoFarm());
         MODULES.add(new ESP());
         MODULES.add(new Fullbright());
+        MODULES.add(new Tracers());
+        MODULES.add(new Nametags());
+        MODULES.add(new DamageNumbers());
+        MODULES.add(new ChinaHat());
+        MODULES.add(new SkeletonESP());
+        MODULES.add(new BoxESP());
+        MODULES.add(new HealthBars());
+        MODULES.add(new ItemESP());
+        MODULES.add(new StorageESP());
+        MODULES.add(new Xray());
+        MODULES.add(new Trajectories());
+        MODULES.add(new HitboxShow());
+        MODULES.add(new Waypoints());
+        MODULES.add(new LightLevelOverlay());
+        MODULES.add(new ChunkBorders());
+        MODULES.add(new BlockHighlight());
+        MODULES.add(new Trail());
+        MODULES.add(new Hitmarker());
+        MODULES.add(new KillEffects());
+        MODULES.add(new TotemPop());
+        MODULES.add(new LowHealth());
+        MODULES.add(new Crosshair());
+        MODULES.add(new Zoom());
+        MODULES.add(new FovChanger());
+        MODULES.add(new NoBob());
+        MODULES.add(new CameraClip());
+        MODULES.add(new Freecam());
+        MODULES.add(new NoHurtCam());
+        MODULES.add(new SwingSpeed());
+        MODULES.add(new Weather());
+        MODULES.add(new SafeWalk());
+        MODULES.add(new DeathCoordinates());
         MODULES.add(new Hud());
         MODULES.add(new ClientSettings());
         HudManager.init();
@@ -145,7 +176,10 @@ public final class ModuleManager {
         }
         root.add("modules", mods);
         root.add("hud", HudManager.toJson());
-        if (includeClient) root.add("friends", Friends.toJson());
+        if (includeClient) {
+            root.add("friends", Friends.toJson());
+            root.add("waypoints", WaypointStore.toJson());
+        }
         return root;
     }
 
@@ -170,6 +204,7 @@ public final class ModuleManager {
             }
         }
         if (root.has("hud") && root.get("hud").isJsonObject()) HudManager.fromJson(root.getAsJsonObject("hud"));
+        if (includeClient && root.has("waypoints") && root.get("waypoints").isJsonArray()) WaypointStore.fromJson(root.getAsJsonArray("waypoints"));
         if (includeClient && root.has("friends") && root.get("friends").isJsonArray()) Friends.fromJson(root.getAsJsonArray("friends"));
     }
 

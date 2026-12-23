@@ -9,10 +9,12 @@ import dev.vorklag.gui.HudRenderer;
 import dev.vorklag.module.Module;
 import dev.vorklag.module.ModuleManager;
 import dev.vorklag.module.client.ClientSettings;
+import dev.vorklag.util.EntityTracker;
 import dev.vorklag.util.Friends;
 import dev.vorklag.util.Keys;
 import dev.vorklag.util.Panic;
 import dev.vorklag.util.Session;
+import dev.vorklag.util.WaypointStore;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -63,6 +65,37 @@ public class VorKlagClient implements ClientModInitializer {
                                             }
                                             return 1;
                                         })))
+                        .then(ClientCommandManager.literal("waypoint")
+                                .then(ClientCommandManager.literal("list").executes(ctx -> {
+                                    if (Panic.active) return 0;
+                                    StringBuilder sb = new StringBuilder();
+                                    for (var w : WaypointStore.LIST) {
+                                        if (w.dim.equals(WaypointStore.dimension())) sb.append(w.name).append(" (").append((int) w.x).append(' ').append((int) w.y).append(' ').append((int) w.z).append(")  ");
+                                    }
+                                    say(ctx, sb.length() == 0 ? "No waypoints here" : sb.toString());
+                                    return 1;
+                                }))
+                                .then(ClientCommandManager.literal("add")
+                                        .then(ClientCommandManager.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> {
+                                                    if (Panic.active) return 0;
+                                                    var p = MinecraftClient.getInstance().player;
+                                                    if (p == null) return 0;
+                                                    String n = StringArgumentType.getString(ctx, "name");
+                                                    WaypointStore.add(n, p.getX(), p.getY(), p.getZ());
+                                                    ModuleManager.save();
+                                                    say(ctx, "Waypoint " + n + " added");
+                                                    return 1;
+                                                })))
+                                .then(ClientCommandManager.literal("remove")
+                                        .then(ClientCommandManager.argument("name", StringArgumentType.word())
+                                                .executes(ctx -> {
+                                                    if (Panic.active) return 0;
+                                                    String n = StringArgumentType.getString(ctx, "name");
+                                                    say(ctx, WaypointStore.remove(n) ? "Removed " + n : "Not found");
+                                                    ModuleManager.save();
+                                                    return 1;
+                                                }))))
                         .then(ClientCommandManager.literal("friend")
                                 .then(ClientCommandManager.literal("list").executes(ctx -> {
                                     if (Panic.active) return 0;
@@ -128,6 +161,7 @@ public class VorKlagClient implements ClientModInitializer {
     private void tick(MinecraftClient mc) {
         if (mc.player == null || mc.world == null) return;
         ClientSettings cs = ClientSettings.INSTANCE;
+        EntityTracker.tick(mc);
 
         boolean pd = cs != null && Keys.down(cs.panicKey.value);
         if (pd && !panicDown && !(mc.currentScreen instanceof ChatScreen)) Panic.toggle();
